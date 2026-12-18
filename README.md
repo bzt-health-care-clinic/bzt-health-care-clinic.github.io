@@ -14,7 +14,7 @@ BZT Health Care Clinic（弼正堂）的官方网站，纯静态网页，托管�
 | `services.html` | 服务总览（针灸 / 拔罐 / 艾灸 / 中药） |
 | `service-acupuncture.html` 等 4 页 | 每个服务的独立介绍页 |
 | `price.html` | 价格表（拔罐 30 分钟、中药处方：C$40 / US$30） |
-| `business-hours.html` | 营业时间（工作日 2:00–5:00 pm，周六 10:00 am–5:00 pm，仅限预约） |
+| `business-hours.html` | 营业时间（周一、周四、周六 10:00 am–5:30 pm，其余日期休息，仅限预约） |
 | `health-tips.html` | 健康小贴士 |
 | `contact.html` | 联系方式＋在线预约表单 |
 
