@@ -7,7 +7,7 @@
 <meta name="description" content="Book an appointment at BZT Health Care Clinic, Burnaby BC. Call 778-252-8818 or use the online booking form.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css"><link rel="icon" href="images/logo.png">
+<link rel="stylesheet" href="css/style.css?v=request-status-1"><link rel="icon" href="images/logo.png">
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -35,9 +35,15 @@
 <h3><span class="t-en">Book Appointment</span><span class="t-zh">在线预约</span></h3>
 <p class="t-zh" style="font-size:14px;margin-bottom:18px;color:var(--muted)">请填写下表提交预约申请。收到诊所确认后，预约才算成立。</p>
 <p class="t-en" style="font-size:14px;margin-bottom:18px;color:var(--muted)">Use this form to request an appointment. Your appointment is not booked until the clinic confirms it.</p>
-<div class="form-success" id="form-success"><span class="t-zh">✓ 预约申请已发送，请等待诊所确认。</span><span class="t-en" style="font-weight:400">✓ Your request was sent. Please wait for the clinic to confirm your appointment.</span></div>
-<div class="form-success" id="form-error" style="display:none;background:#fdf0ec;border-color:#c0392b;color:#922b21"><span class="t-zh">发送失败，请稍后重试或直接致电 778-252-8818。</span><span class="t-en" style="font-weight:400">Something went wrong — please try again or call us.</span></div>
-<form id="booking-form" action="https://formsubmit.co/ajax/0cdf8e8a65b988237429596dffce6fe9" method="POST">
+<div class="form-success" id="form-success" data-result="success" tabindex="-1" role="status"><span class="t-zh">✓ 预约申请已发送，请等待诊所确认。</span><span class="t-en" style="font-weight:400">✓ Your request was sent. Please wait for the clinic to confirm your appointment.</span></div>
+<div class="form-success" id="form-error" data-result="error" tabindex="-1" role="alert" style="display:none;background:#fdf0ec;border-color:#c0392b;color:#922b21"><span class="t-zh">发送失败，请稍后重试或直接致电 778-252-8818。</span><span class="t-en" style="font-weight:400">Something went wrong — please try again or call us.</span></div>
+<div class="form-success" data-result="unknown" tabindex="-1" role="alert" style="background:#fff5e5;color:#603900">
+  <span class="t-en">We couldn't verify whether your request was sent. Please call before submitting again.</span>
+  <span class="t-zh">暂时无法确认预约申请是否已发送。请先致电诊所核实，避免重复提交。</span>
+  <a href="tel:+17782528818">778-252-8818</a>
+</div>
+<p id="booking-fallback">If online requests are unavailable, please call. 无法在线申请时，请致电 <a href="tel:+17782528818">778-252-8818</a>。</p>
+<form id="booking-form" data-endpoint="https://formsubmit.co/ajax/0cdf8e8a65b988237429596dffce6fe9" method="POST">
 <input type="hidden" name="_subject" value="新的预约请求 New booking request">
 <input type="hidden" name="_template" value="table">
 <input type="hidden" name="_captcha" value="false">
@@ -69,7 +75,7 @@
 </div>
 <div class="form-group"><label for="insurance"><span class="t-zh">保险公司</span><span class="t-en">Insurance Provider</span></label><input id="insurance" name="保险公司 Insurance Provider" type="text" placeholder="如 Sun Life、Manulife… / e.g. Sun Life, Manulife"></div>
 <div class="form-group"><label for="message"><span class="t-zh">留言</span><span class="t-en">Message</span></label><textarea id="message" name="留言 Message" aria-describedby="message-help" data-ph-zh="例如：偏好的预约日期或时段" data-ph-en="E.g. preferred appointment days or times" placeholder="E.g. preferred appointment days or times"></textarea><p class="mt-2" id="message-help"><span class="t-zh">请只填写预约偏好，不要在留言中填写症状、病历或保险号码。</span><span class="t-en">Please use this field for scheduling only. Do not include symptoms, medical records, or insurance numbers.</span></p></div>
-<button type="submit" class="btn" style="width:100%" data-text-zh="提交预约申请" data-text-en="Submit Request">提交预约申请</button>
+<button disabled type="submit" class="btn" style="width:100%" data-text-zh="提交预约申请" data-text-en="Submit Request">提交预约申请</button>
 <p class="form-note t-zh">这是预约申请，并非已确认预约。</p><p class="form-note t-en">Submitting this request does not confirm an appointment.</p>
 </form>
 </div>
@@ -103,4 +109,4 @@
   </div>
   <div class="footer-bottom">© <span id="year">2026</span> BZT Health Care Clinic 弼正堂. <span class="t-en">All rights reserved.</span><span class="t-zh">版权所有。</span></div>
 </footer>
-<script src="js/main.js?v=booking-20261218"></script></body></html>
+<script src="js/main.js?v=request-status-1"></script></body></html>

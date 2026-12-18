@@ -4,11 +4,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.querySelector(".main-nav");
   if (toggle && nav) {
+    toggle.setAttribute("aria-expanded", "false");
     toggle.addEventListener("click", function () {
-      nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(nav.classList.toggle("open")));
     });
     nav.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () { nav.classList.remove("open"); });
+      a.addEventListener("click", function () { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); });
     });
   }
 
@@ -17,15 +18,20 @@ document.addEventListener("DOMContentLoaded", function () {
     var q = item.querySelector(".faq-q");
     var a = item.querySelector(".faq-a");
     if (!q || !a) return;
+    q.setAttribute("aria-expanded", "false");
+    a.hidden = true;
     q.addEventListener("click", function () {
       var open = item.classList.contains("open");
       document.querySelectorAll(".faq-item.open").forEach(function (o) {
         o.classList.remove("open");
-        o.querySelector(".faq-a").style.maxHeight = null;
+        o.querySelector(".faq-a").hidden = true;
+        o.querySelector(".faq-q").setAttribute("aria-expanded", "false");
       });
       if (!open) {
         item.classList.add("open");
-        a.style.maxHeight = a.scrollHeight + "px";
+        q.setAttribute("aria-expanded", "true");
+        a.hidden = false;
+        a.style.maxHeight = "none";
       }
     });
   });
@@ -79,9 +85,32 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  if (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+  var sending = false;
+  var btn = form && form.querySelector('button[type="submit"]');
+  function updateButton() {
+    if (!btn) return;
+    var en = document.documentElement.getAttribute("data-lang") === "en";
+    btn.textContent = sending ? (en ? "Sending…" : "发送中…")
+      : btn.getAttribute(en ? "data-text-en" : "data-text-zh");
+  }
+
+  if (form && btn && window.fetch && window.AbortController && window.FormData) {
+    var notices = form.parentElement.querySelectorAll("[data-result]");
+    function showResult(state) {
+      notices.forEach(function (notice) {
+        var active = notice.dataset.result === state;
+        notice.style.display = active ? "block" : "none";
+        if (active) notice.focus();
+      });
+    }
+
+    form.addEventListener("input", function () {
+      if (!sending) showResult("");
+    });
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (sending) return;
+      showResult("");
       if (dateErr) dateErr.style.display = "none";
       if (dateField && dateField.value && !allowedDate(dateField.value, new Date())) {
         if (dateErr) dateErr.style.display = "block";
@@ -90,35 +119,46 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
       if (dateField) dateField.removeAttribute("aria-invalid");
-      var btn = form.querySelector('button[type="submit"]');
-      var original = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = document.documentElement.getAttribute("data-lang") === "en" ? "Sending…" : "发送中…";
-      fetch(form.action, {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        body: new FormData(form)
-      }).then(function (res) {
-        var ok = document.getElementById("form-success");
-        var err = document.getElementById("form-error");
-        if (res.ok) {
-          if (ok) ok.style.display = "block";
-          if (err) err.style.display = "none";
-          form.reset();
-          form.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else {
-          if (err) err.style.display = "block";
-        }
-      }).catch(function () {
-        var err = document.getElementById("form-error");
-        if (err) err.style.display = "block";
-      }).finally(function () {
-        btn.disabled = false;
-        btn.textContent = original;
-      });
-    });
-  }
 
+      sending = true;
+      btn.disabled = true;
+      form.setAttribute("aria-busy", "true");
+      updateButton();
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 20000);
+      var result = "unknown";
+      try {
+        var payload = new FormData(form);
+        var response = await fetch(form.dataset.endpoint, {
+          method: "POST",
+          headers: { "Accept": "application/json" },
+          body: payload,
+          signal: controller.signal
+        });
+        var data = await response.json();
+        // FormSubmit can encode success as a string. Never coerce "false" to true.
+        if (!controller.signal.aborted && data && !response.redirected) {
+          if (response.ok && (data.success === true || data.success === "true")) {
+            result = "success";
+            form.reset();
+          } else if (data.success === false || data.success === "false") {
+            result = "error";
+          }
+        }
+      } catch (error) {
+        // Delivery may already have happened. Preserve the form and never auto-retry.
+      } finally {
+        clearTimeout(timer);
+        sending = false;
+        btn.disabled = false;
+        form.setAttribute("aria-busy", "false");
+        updateButton();
+        showResult(result);
+      }
+    });
+    btn.disabled = false;
+    document.getElementById("booking-fallback").hidden = true;
+  }
 
   // ---- Language toggle (一键中英切换) ----
   var rootEl = document.documentElement;
@@ -139,6 +179,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var xv = lang === 'zh' ? el.getAttribute('data-text-zh') : el.getAttribute('data-text-en');
       if (xv !== null) el.textContent = xv;
     });
+    updateButton();
     document.querySelectorAll('.lang-toggle').forEach(function (b) {
       b.textContent = lang === 'zh' ? 'EN' : '中文';
       b.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
