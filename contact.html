@@ -33,9 +33,9 @@
 
 <div class="contact-card" id="booking">
 <h3><span class="t-en">Book Appointment</span><span class="t-zh">在线预约</span></h3>
-<p class="t-zh" style="font-size:14px;margin-bottom:18px;color:var(--muted)">填写下表预约，我们会尽快与您确认。</p>
-<p class="t-en" style="font-size:14px;margin-bottom:18px;color:var(--muted)">Fill in the form below and we will confirm with you shortly.</p>
-<div class="form-success" id="form-success"><span class="t-zh">✓ 预约已发送！我们会尽快与您联系确认。</span><span class="t-en" style="font-weight:400">✓ Your request was sent. We'll confirm with you shortly.</span></div>
+<p class="t-zh" style="font-size:14px;margin-bottom:18px;color:var(--muted)">请填写下表提交预约申请。收到诊所确认后，预约才算成立。</p>
+<p class="t-en" style="font-size:14px;margin-bottom:18px;color:var(--muted)">Use this form to request an appointment. Your appointment is not booked until the clinic confirms it.</p>
+<div class="form-success" id="form-success"><span class="t-zh">✓ 预约申请已发送，请等待诊所确认。</span><span class="t-en" style="font-weight:400">✓ Your request was sent. Please wait for the clinic to confirm your appointment.</span></div>
 <div class="form-success" id="form-error" style="display:none;background:#fdf0ec;border-color:#c0392b;color:#922b21"><span class="t-zh">发送失败，请稍后重试或直接致电 778-252-8818。</span><span class="t-en" style="font-weight:400">Something went wrong — please try again or call us.</span></div>
 <form id="booking-form" action="https://formsubmit.co/ajax/0cdf8e8a65b988237429596dffce6fe9" method="POST">
 <input type="hidden" name="_subject" value="新的预约请求 New booking request">
@@ -54,15 +54,23 @@
 <div class="form-group"><label for="service"><span class="t-zh">预约项目</span><span class="t-en">Service</span> *</label>
 <select id="service" name="预约项目 Service" required>
 <option value="" data-text-zh="请选择" data-text-en="Please select">请选择</option>
-<option>针灸 Acupuncture</option><option>拔罐/刮痧 Cupping / GuaSha</option>
+<option value="Acupuncture - Initial Visit or 60 min - CAD 135" data-text-zh="针灸｜初诊或 60 分钟 · CA$135" data-text-en="Acupuncture: Initial Visit or 60 min · CA$135">Acupuncture: Initial Visit or 60 min · CA$135</option>
+<option value="Acupuncture - 45 min - CAD 115" data-text-zh="针灸｜45 分钟 · CA$115" data-text-en="Acupuncture: 45 min · CA$115">Acupuncture: 45 min · CA$115</option><option>拔罐/刮痧 Cupping / GuaSha</option>
 <option>贴耳豆 Ear Seeds</option><option>中药 Herbs</option><option>面部美容 Facial</option><option>其他 Other</option>
 </select></div>
-<div class="form-group"><label for="date"><span class="t-zh">日期</span><span class="t-en">Date</span></label><input id="date" name="日期 Date" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" maxlength="10" autocomplete="off"><p class="date-error" id="date-error" style="display:none;color:#c0392b;font-size:14px;margin-top:6px"><span class="t-zh">日期不对，请按 年年年年-月月-日日 填写，例如 2026-12-05。</span><span class="t-en" style="font-weight:400">Please enter the date as YYYY-MM-DD, e.g. 2026-12-05.</span></p></div>
+<div class="form-group">
+<label for="date"><span class="t-zh">首选日期（选填）</span><span class="t-en">Preferred Date (optional)</span></label>
+<select id="date" name="首选日期 Preferred Date" aria-describedby="date-hint date-error">
+<option value="" data-text-zh="无指定日期" data-text-en="No preference">No preference</option>
+</select>
+<p class="form-note" id="date-hint"><span class="t-zh">可选周一、周四和周六。日期仍需诊所确认。</span><span class="t-en">Choose a Monday, Thursday, or Saturday. The clinic will confirm availability.</span></p>
+<p class="date-error" id="date-error" role="alert" style="display:none;color:#c0392b;font-size:14px;margin-top:6px"><span class="t-zh">请选择一个尚未过去的营业日（周一、周四或周六）。</span><span class="t-en">Please select a Monday, Thursday, or Saturday that has not passed.</span></p>
+</div>
 </div>
 <div class="form-group"><label for="insurance"><span class="t-zh">保险公司</span><span class="t-en">Insurance Provider</span></label><input id="insurance" name="保险公司 Insurance Provider" type="text" placeholder="如 Sun Life、Manulife… / e.g. Sun Life, Manulife"></div>
 <div class="form-group"><label for="message"><span class="t-zh">留言</span><span class="t-en">Message</span></label><textarea id="message" name="留言 Message" aria-describedby="message-help" data-ph-zh="例如：偏好的预约日期或时段" data-ph-en="E.g. preferred appointment days or times" placeholder="E.g. preferred appointment days or times"></textarea><p class="mt-2" id="message-help"><span class="t-zh">请只填写预约偏好，不要在留言中填写症状、病历或保险号码。</span><span class="t-en">Please use this field for scheduling only. Do not include symptoms, medical records, or insurance numbers.</span></p></div>
-<button type="submit" class="btn" style="width:100%" data-text-zh="提交预约" data-text-en="Submit Request">提交预约</button>
-<p class="form-note t-zh">提交后预约请求将直接发送至诊所邮箱，我们会尽快与您确认时间。</p><p class="form-note t-en">Your request goes straight to the clinic — we'll confirm your time shortly.</p>
+<button type="submit" class="btn" style="width:100%" data-text-zh="提交预约申请" data-text-en="Submit Request">提交预约申请</button>
+<p class="form-note t-zh">这是预约申请，并非已确认预约。</p><p class="form-note t-en">Submitting this request does not confirm an appointment.</p>
 </form>
 </div>
 </div>
@@ -95,4 +103,4 @@
   </div>
   <div class="footer-bottom">© <span id="year">2026</span> BZT Health Care Clinic 弼正堂. <span class="t-en">All rights reserved.</span><span class="t-zh">版权所有。</span></div>
 </footer>
-<script src="js/main.js"></script></body></html>
+<script src="js/main.js?v=booking-20261218"></script></body></html>

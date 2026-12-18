@@ -33,47 +33,63 @@ document.addEventListener("DOMContentLoaded", function () {
   // booking form -> FormSubmit (activated; posts to encrypted endpoint)
   var form = document.getElementById("booking-form");
 
-  // 日期框：纯文本输入，只收数字并自动补横杠 YYYY-MM-DD
-  // （手机自带 date 框在部分浏览器上年份会吞下 6 位数，不用它了）
-  var dateFieldInit = document.getElementById("date");
-  if (dateFieldInit) {
-    dateFieldInit.addEventListener("input", function () {
-      var d = dateFieldInit.value.replace(/\D/g, "").slice(0, 8);
-      var out = d;
-      if (d.length > 4) out = d.slice(0, 4) + "-" + d.slice(4);
-      if (d.length > 6) out = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
-      dateFieldInit.value = out;
-      var de = document.getElementById("date-error");
-      if (de && /^\d{4}-\d{2}-\d{2}$/.test(out)) de.style.display = "none";
+  // Build date choices using the clinic's Vancouver calendar, not the visitor's timezone.
+  var dateField = document.getElementById("date");
+  var dateErr = document.getElementById("date-error");
+  var openDays = [1, 4, 6]; // Monday, Thursday, Saturday
+  function clinicToday(now) {
+    var parts = {};
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Vancouver", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(now).forEach(function (part) { parts[part.type] = part.value; });
+    return new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+  }
+  function dateLimit(today) {
+    var limit = new Date(today);
+    limit.setUTCFullYear(limit.getUTCFullYear() + 1);
+    return limit;
+  }
+  function allowedDate(value, now) {
+    var date = new Date(value + "T00:00:00Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(date.getTime())) return false;
+    var today = clinicToday(now);
+    return date.toISOString().slice(0, 10) === value && date >= today &&
+      date <= dateLimit(today) && openDays.indexOf(date.getUTCDay()) !== -1;
+  }
+  if (dateField) {
+    var start = clinicToday(new Date());
+    var end = dateLimit(start);
+    var enDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var zhDays = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+    var fragment = document.createDocumentFragment();
+    for (var day = new Date(start); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
+      var weekday = day.getUTCDay();
+      if (openDays.indexOf(weekday) === -1) continue;
+      var option = document.createElement("option");
+      option.value = day.toISOString().slice(0, 10);
+      option.setAttribute("data-text-en", option.value + " (" + enDays[weekday] + ")");
+      option.setAttribute("data-text-zh", option.value + "（" + zhDays[weekday] + "）");
+      option.textContent = option.getAttribute("data-text-en");
+      fragment.appendChild(option);
+    }
+    dateField.appendChild(fragment);
+    dateField.addEventListener("change", function () {
+      if (dateErr) dateErr.style.display = "none";
+      dateField.removeAttribute("aria-invalid");
     });
   }
 
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      // 日期校验：必须为 YYYY-MM-DD，且是真实存在、不早于今天、不超过一年后的日子
-      var dateField = document.getElementById("date");
-      var dateErr = document.getElementById("date-error");
       if (dateErr) dateErr.style.display = "none";
-      var dateVal = dateField ? dateField.value : "";
-      var dateBad = false;
-      if (dateVal !== "") {
-        var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateVal);
-        if (!dm) { dateBad = true; }
-        else {
-          var dyy = +dm[1], dmm = +dm[2], ddd = +dm[3];
-          var dobj = new Date(dyy, dmm - 1, ddd);
-          var t0 = new Date(); t0.setHours(0, 0, 0, 0);
-          var tmax = new Date(t0); tmax.setFullYear(tmax.getFullYear() + 1);
-          if (dobj.getFullYear() !== dyy || dobj.getMonth() !== dmm - 1 || dobj.getDate() !== ddd ||
-              dobj < t0 || dobj > tmax) { dateBad = true; }
-        }
-      }
-      if (dateBad) {
+      if (dateField && dateField.value && !allowedDate(dateField.value, new Date())) {
         if (dateErr) dateErr.style.display = "block";
+        dateField.setAttribute("aria-invalid", "true");
         dateField.focus();
         return;
       }
+      if (dateField) dateField.removeAttribute("aria-invalid");
       var btn = form.querySelector('button[type="submit"]');
       var original = btn.textContent;
       btn.disabled = true;
